@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventario de emisiones por fuentes de área — Silvia Melo Reina</title>
+<style>
+  :root{ --accent:#1e508c; --ink:#1a2330; --muted:#5b6572; --line:#e2e6ec; --bg:#f7f9fc; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.6}
+  .wrap{max-width:940px;margin:0 auto;padding:32px 20px 64px}
+  header{border-bottom:3px solid var(--accent);padding-bottom:18px;margin-bottom:8px}
+  h1{font-size:1.9rem;margin:0 0 6px;color:var(--accent)}
+  .sub{color:var(--muted);font-size:1.02rem}
+  h2{font-size:1.25rem;color:var(--accent);margin-top:36px;border-bottom:1px solid var(--line);
+     padding-bottom:6px}
+  a{color:var(--accent)}
+  .tags{margin:14px 0 4px}
+  .tag{display:inline-block;background:#eaf0f8;color:var(--accent);border:1px solid #cfdcec;
+       border-radius:20px;padding:3px 12px;font-size:.82rem;margin:3px 4px 3px 0}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:22px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+       box-shadow:0 1px 2px rgba(20,40,80,.04)}
+  .kpi .n{font-size:1.55rem;font-weight:700;color:var(--accent)}
+  .kpi .l{font-size:.85rem;color:var(--muted)}
+  figure{margin:20px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+  figure img{width:100%;height:auto;border-radius:6px}
+  figcaption{font-size:.86rem;color:var(--muted);margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-size:.92rem;margin:14px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+  th{background:#eef3f9;color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:.88em}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);
+         font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Inventario de emisiones atmosféricas por fuentes de área</h1>
+    <div class="sub">Estimación de COV por almacenamiento y distribución de combustibles
+      líquidos en estaciones de servicio · Valle de Aburrá</div>
+    <div class="tags">
+      <span class="tag">Calidad del aire</span>
+      <span class="tag">Inventario de emisiones</span>
+      <span class="tag">Fuentes de área</span>
+      <span class="tag">Factores AP-42</span>
+      <span class="tag">Python · Pandas · NumPy</span>
+      <span class="tag">Monte Carlo</span>
+    </div>
+  </header>
+
+  <p>Este proyecto demuestra el flujo completo de <strong>construcción, validación y
+  estimación de un inventario de emisiones atmosféricas por fuentes de área/dispersas</strong>.
+  Se estiman las emisiones de <strong>Compuestos Orgánicos Volátiles (COV)</strong> generadas
+  por el almacenamiento y la distribución de gasolina en estaciones de servicio, aplicando los
+  <strong>factores de emisión de la US EPA AP-42, Cap. 5.2</strong>.</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">128</div><div class="l">Fuentes de área (estaciones)</div></div>
+    <div class="kpi"><div class="n">904 t/año</div><div class="l">COV total (sin control)</div></div>
+    <div class="kpi"><div class="n">−90 %</div><div class="l">Con recuperación de vapores I+II</div></div>
+    <div class="kpi"><div class="n">[712 ; 1.101]</div><div class="l">IC 90 % (t/año, Monte Carlo)</div></div>
+  </div>
+
+  <h2>Metodología</h2>
+  <ol>
+    <li><strong>Datos de actividad:</strong> ventas mensuales de gasolina por estación,
+      distribuidas entre los municipios del Valle de Aburrá.</li>
+    <li><strong>Control de calidad:</strong> duplicados, valores no positivos y detección de
+      outliers por rango intercuartil (IQR).</li>
+    <li><strong>Estimación:</strong> factores AP-42 por proceso (llenado de tanque, respiración,
+      desplazamiento de vapor en repostaje, derrames).</li>
+    <li><strong>Escenarios de control:</strong> recuperación de vapores Fase I y Fase II.</li>
+    <li><strong>Incertidumbre:</strong> Monte Carlo (n = 5.000) con 20 % de incertidumbre por
+      factor → intervalo del 90 %.</li>
+  </ol>
+
+  <h2>Factores de emisión (AP-42, gasolina)</h2>
+  <table>
+    <tr><th>Proceso</th><th>Factor [lb VOC / 1000 gal]</th></tr>
+    <tr><td>Llenado de tanque subterráneo (carga sumergida)</td><td>7.3</td></tr>
+    <tr><td>Respiración / vaciado del tanque</td><td>1.0</td></tr>
+    <tr><td>Repostaje — desplazamiento de vapor</td><td>11.0</td></tr>
+    <tr><td>Derrames</td><td>0.7</td></tr>
+    <tr><th>Total</th><th>20.0</th></tr>
+  </table>
+
+  <h2>Resultados</h2>
+  <div class="grid2">
+    <figure><img src="figs/01_por_proceso.png" alt="Emisiones por proceso">
+      <figcaption>El repostaje (desplazamiento de vapor) y el llenado de tanques concentran
+      la mayor parte de las emisiones evaporativas.</figcaption></figure>
+    <figure><img src="figs/02_por_municipio.png" alt="Emisiones por municipio">
+      <figcaption>Distribución de emisiones por municipio del área metropolitana.</figcaption></figure>
+  </div>
+  <div class="grid2">
+    <figure><img src="figs/03_mapa.png" alt="Distribución espacial">
+      <figcaption>Georreferenciación de las fuentes; el tamaño y color codifican la magnitud
+      de la emisión anual.</figcaption></figure>
+    <figure><img src="figs/04_incertidumbre.png" alt="Incertidumbre Monte Carlo">
+      <figcaption>Propagación de incertidumbre de los factores de emisión.</figcaption></figure>
+  </div>
+  <figure><img src="figs/05_control.png" alt="Escenario de control">
+    <figcaption>La implementación de sistemas de recuperación de vapores (Fase I + II) reduce
+    las emisiones de COV en aproximadamente un 90 %.</figcaption></figure>
+
+  <h2>Reproducir</h2>
+  <p><code>pip install numpy pandas matplotlib &amp;&amp; python estimacion_emisiones.py</code></p>
+  <p>Código y datos: <a href="https://github.com/Scmelor/data-emissions-inventory">github.com/Scmelor/data-emissions-inventory</a></p>
+
+  <footer>
+    Silvia Camila Melo Reina · Analista de datos ambientales · Python, Pandas, NumPy, Matplotlib.<br>
+    Volúmenes por estación sintéticos (orden de magnitud realista); factores de emisión
+    publicados AP-42. Demostración metodológica, no cifras oficiales.
+  </footer>
+</div>
+</body>
+</html>
